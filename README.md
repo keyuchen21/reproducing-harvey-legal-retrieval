@@ -1,10 +1,19 @@
-# Legal Retrieval Study
+# Reproducing Harvey’s Legal Retrieval Study
+
+[![Offline metrics](https://github.com/keyuchen21/reproducing-harvey-legal-retrieval/actions/workflows/replay.yml/badge.svg)](https://github.com/keyuchen21/reproducing-harvey-legal-retrieval/actions/workflows/replay.yml)
 
 一个独立的小模型复现实验，参考 Harvey 的 [Fine-Tuning Retrieval Models for Legal Research](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research)。我们想研究两个问题。微调能让更多相关判例进入阅读窗口吗？在已经找到的判例中，精排器能否把更重要的排在前面？
 
 **先看结论。** 在 99 道合成问题上，固定原版精排器，只微调 MiniLM，32K 窗口内命中来源案的题数从 71 增至 76。继续微调 TinyBERT，净命中数不变，前十名的排序得分从 0.525 提高到 0.555。每题只知道一个来源案，不能把这些分数与 Harvey 的律师多案标注分数直接比较。
 
 ## 30 秒复算
+
+先下载仓库。已下载 ZIP 的读者可以直接进入解压后的项目目录。
+
+```sh
+git clone https://github.com/keyuchen21/reproducing-harvey-legal-retrieval.git
+cd reproducing-harvey-legal-retrieval
+```
 
 使用 Python 3.12，在仓库根目录执行。以下步骤只读本地记录，无需安装第三方包、下载模型或提供密钥。
 
