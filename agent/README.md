@@ -1,22 +1,52 @@
-# 离线复算 Agent 引用召回率
+# Replaying a two-question citation pilot
 
-这个两题示例演示如何把回答中的判例引用和 token 用量放在一起比较。在仓库根目录运行以下命令，只需 Python 标准库，无需模型、密钥或网络。
+If a search tool returns more cases, does the answer cite more of the cases we expected? In this pilot, increasing the number of cases returned from three to ten raised average citation recall from **33.3% to 58.3%**. All three retrieval systems scored the same at each setting. The pilot is useful for learning how to measure citations and token usage, but two questions cannot establish whether fine-tuning improves answers.
+
+## Run the scorer offline
+
+Run these commands from the repository root using Python 3.12. They use only the standard library.
 
 ```sh
 python3 -B agent/score.py
 python3 -B -m unittest discover -s agent
 ```
 
-## 先手算一个结果
+**What happens without a DeepSeek key?** [score.py](score.py) reads [runs.csv](runs.csv) and computes averages. It makes no API calls, downloads no models and uses no fallback model. Setting a key does not change this behavior.
 
-[runs.csv](runs.csv) 的前两行来自原版 MiniLM 和原版 TinyBERT。每次搜索返回 3 个案件，最多搜索 1 次。Q1 命中 6 个标注案中的 C01、C03，Q2 命中另 6 个标注案中的 C10、C11。两题平均引用召回率为 **(2/6 + 2/6) ÷ 2 = 33.3%**。每题总用量均值为 **(2,832 + 2,864) ÷ 2 = 2,848 tokens**，包含输入和输出。
+During the original pilot, DeepSeek Flash assigned relevance grades and generated the answers. We matched exact case titles in those answers, then replaced titles with consistent IDs for this export. The CSV keeps the labeled IDs, matched IDs, token counts and search counts. It supports replaying the arithmetic. The raw answers, case excerpts and live agent are absent, so the scorer cannot repeat the searches, regenerate the answers or check the original title matching.
 
-[评分程序](score.py) 先按题计算引用到的不同标注案占比，再对题目取平均。重复引用同案只计一次，未标注的引用不扣分。这个指标无法判断回答是否正确解读了判例。
+## Score the first two rows by hand
 
-## 数据范围
+The first two rows correspond to the base MiniLM embedder and base TinyBERT reranker. The agent could search once and receive three cases.
 
-36 条记录覆盖 2 道合成题、3 种检索器、6 个设置，每个组合只跑一次。系统名依次表示召回器和精排器，`base` 为原版，`tuned` 为 8 题微调版。检索库含 514 个片段。DeepSeek Flash 为候选案分级并生成回答。导出时按标注案名原样匹配回答，将标注案和命中案换成一致的代号。CSV 仅支持复核匹配后的计分，不包含原文或回答。
+| Question | Labeled cases | Matched IDs | Citation recall | Input + output tokens |
+|---|---:|---|---:|---:|
+| Q1 | 6 | C01, C03 | 2/6 | 2,832 |
+| Q2 | 6 | C10, C11 | 2/6 | 2,864 |
 
-三种检索器在这两题的引用召回率一致。每次返回 3、6、10 个案件时，平均分别为 33.3%、50.0%、58.3%。搜索上限为 1 或 4，实际全部只搜了 1 次。相同输入复用了缓存，36 条记录中只有 14 次不同的回答请求。样本太小，无法据此判断微调或多轮搜索的效果。
+The scorer divides the number of distinct labeled cases named in each answer by the number labeled for that question. It then averages across questions. Here the mean is **(2/6 + 2/6) ÷ 2 = 33.3%**, with **(2,832 + 2,864) ÷ 2 = 2,848 tokens** per question.
 
-[Harvey 研究附录](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research)使用律师编写的 99 道题、Nemotron Super 和每种设置 3 次重复。这里保留六种搜索设置及计分方法，使用本地小模型和机器标注，仅供学习。
+Each labeled case counts once, even if the answer repeats it. Unlabeled citations incur no penalty. A title match alone cannot show whether an answer correctly interprets a decision or whether an extra citation is valid.
+
+## Six search settings
+
+The pilot used a separate collection of **514 chunks** and models fine-tuned on **eight training questions**. The [main Delaware experiment](../delaware/README.md) used a much larger collection and 1,000 training questions. In the CSV, each system name lists the embedder first and the reranker second. For example, `tuned_base` pairs fine-tuned MiniLM with the original TinyBERT.
+
+Each row below summarizes two questions. The search cap is the maximum number of searches allowed. Top k is the number of distinct cases returned per search. Citation recall was identical across systems, so the table shows it once alongside the mean input and output token totals for each system.
+
+| Search cap | Top k | Citation recall | Tokens, base_base | Tokens, tuned_base | Tokens, tuned_tuned |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 3 | 33.3% | 2,848 | 2,848 | 2,848 |
+| 1 | 6 | 50.0% | 5,401.5 | 5,401.5 | 5,401.5 |
+| 1 | 10 | 58.3% | 9,008 | 9,008 | 9,003 |
+| 4 | 3 | 33.3% | 2,908 | 2,908 | 2,908 |
+| 4 | 6 | 50.0% | 5,456.5 | 5,456.5 | 5,456.5 |
+| 4 | 10 | 58.3% | 8,907.5 | 8,907.5 | 8,967.5 |
+
+For the base pair with one search, moving from six to ten cases cost another 3,606.5 tokens per question on average. It brought in **one additional labeled citation across the two answers**. This illustrates why citation recall and token use belong together.
+
+## What remains untested
+
+- The agent stopped after **one search in every run**, even when four were allowed. These results cannot measure the value of follow-up searches.
+- The 36 rows come from two synthetic questions, three systems and six settings, with one observation per combination. Identical inputs reused cached answers, leaving only 14 distinct answer requests. Treating all 36 rows as independent trials would overstate the evidence.
+- [Harvey's study](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research) used 99 lawyer-written questions, Nemotron Super and three repetitions per question and setting. We reproduced the six settings and the citation metric on this small pilot. A test of Harvey's citation-efficiency finding still needs independently judged cases, more questions, repeated runs and comparable token budgets.

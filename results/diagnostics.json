@@ -1,0 +1,291 @@
+{
+  "scope": "Aggregate observations from earlier runs. Offline replay reads separate per-question traces for the main and graded tables. No checkpoint weights or generation logs are included.",
+  "generation_pilot_10": {
+    "A": {
+      "accepted_of_ten": 10,
+      "mean_source_fourgram_overlap": 0.26947402159244266,
+      "max_question_cosine": 0.9404911994934082,
+      "output_tokens": 775
+    },
+    "B": {
+      "accepted_of_ten": 9,
+      "mean_source_fourgram_overlap": 0.2712389669826741,
+      "max_question_cosine": 0.6566023230552673,
+      "output_tokens": 841
+    },
+    "C": {
+      "accepted_of_ten": 9,
+      "mean_source_fourgram_overlap": 0.2712389669826741,
+      "max_question_cosine": 0.6566023230552673,
+      "output_tokens": 3104
+    },
+    "D": {
+      "accepted_of_ten": 10,
+      "mean_source_fourgram_overlap": 0.24215836142838432,
+      "max_question_cosine": 0.8889880180358887,
+      "output_tokens": 8132
+    }
+  },
+  "delaware_checkpoints_99_fixed_base_reranker": [
+    {
+      "train_questions": 0,
+      "updates": 0,
+      "top100_source_hits": 72,
+      "dense": {
+        "source_hits_32k": 59,
+        "quote_hits_32k": 48,
+        "ndcg10": 0.38068441626281396
+      },
+      "tinybert": {
+        "source_hits_32k": 71,
+        "quote_hits_32k": 63,
+        "ndcg10": 0.49911364771041444
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5267885873610609
+    },
+    {
+      "train_questions": 8,
+      "updates": 1,
+      "top100_source_hits": 73,
+      "dense": {
+        "source_hits_32k": 59,
+        "quote_hits_32k": 48,
+        "ndcg10": 0.3813202643213581
+      },
+      "tinybert": {
+        "source_hits_32k": 72,
+        "quote_hits_32k": 63,
+        "ndcg10": 0.5024806510774178
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5267885873610609
+    },
+    {
+      "train_questions": 32,
+      "updates": 4,
+      "top100_source_hits": 73,
+      "dense": {
+        "source_hits_32k": 59,
+        "quote_hits_32k": 48,
+        "ndcg10": 0.38155131334938525
+      },
+      "tinybert": {
+        "source_hits_32k": 72,
+        "quote_hits_32k": 63,
+        "ndcg10": 0.5039110726103017
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5267885873610609
+    },
+    {
+      "train_questions": 128,
+      "updates": 16,
+      "top100_source_hits": 75,
+      "dense": {
+        "source_hits_32k": 58,
+        "quote_hits_32k": 48,
+        "ndcg10": 0.3952768994546488
+      },
+      "tinybert": {
+        "source_hits_32k": 74,
+        "quote_hits_32k": 64,
+        "ndcg10": 0.5209983019621828
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5314624784249751
+    },
+    {
+      "train_questions": 512,
+      "updates": 64,
+      "top100_source_hits": 78,
+      "dense": {
+        "source_hits_32k": 64,
+        "quote_hits_32k": 56,
+        "ndcg10": 0.4227123291867044
+      },
+      "tinybert": {
+        "source_hits_32k": 77,
+        "quote_hits_32k": 67,
+        "ndcg10": 0.5194653667236404
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5383007010580411
+    },
+    {
+      "train_questions": 1000,
+      "updates": 125,
+      "top100_source_hits": 81,
+      "dense": {
+        "source_hits_32k": 67,
+        "quote_hits_32k": 57,
+        "ndcg10": 0.4529136717060041
+      },
+      "tinybert": {
+        "source_hits_32k": 76,
+        "quote_hits_32k": 70,
+        "ndcg10": 0.5249856170975885
+      },
+      "mleb_transfer_144_macro_ndcg10": 0.5198865788992362
+    }
+  ],
+  "tuned_embedder_top_100_chunks_containing_source_quote": 73,
+  "reranker_negative_pilot_4_ndcg10": {
+    "random": 0.8449336653607654,
+    "mined": 0.8449336653607654,
+    "filtered": 0.8389117980192248
+  },
+  "document_kl_pilot_weights": {
+    "0": {
+      "delaware_4_ndcg10": 0.8686247515815401,
+      "mleb_transfer_48_macro_ndcg10": 0.5326937292150029
+    },
+    "1": {
+      "delaware_4_ndcg10": 0.8686247515815401,
+      "mleb_transfer_48_macro_ndcg10": 0.5326937292150029
+    }
+  },
+  "earlier_delaware_truncated_reranker": {
+    "all_99": {
+      "base_only": {
+        "hits_at_100_chunks": 72,
+        "hits_at_32k": 59,
+        "ndcg_at_10": 0.3809939679812636,
+        "questions": 99,
+        "recall_at_100_chunks": 0.7272727272727273,
+        "recall_at_32k": 0.5959595959595959
+      },
+      "tuned_only": {
+        "hits_at_100_chunks": 82,
+        "hits_at_32k": 66,
+        "ndcg_at_10": 0.4560842350055995,
+        "questions": 99,
+        "recall_at_100_chunks": 0.8282828282828283,
+        "recall_at_32k": 0.6666666666666666
+      },
+      "base_base": {
+        "hits_at_100_chunks": 72,
+        "hits_at_32k": 68,
+        "ndcg_at_10": 0.4986609599478108,
+        "questions": 99,
+        "recall_at_100_chunks": 0.7272727272727273,
+        "recall_at_32k": 0.6868686868686869
+      },
+      "tuned_base": {
+        "hits_at_100_chunks": 82,
+        "hits_at_32k": 72,
+        "ndcg_at_10": 0.5282482601646733,
+        "questions": 99,
+        "recall_at_100_chunks": 0.8282828282828283,
+        "recall_at_32k": 0.7272727272727273
+      },
+      "tuned_tuned": {
+        "hits_at_100_chunks": 82,
+        "hits_at_32k": 73,
+        "ndcg_at_10": 0.529193059386223,
+        "questions": 99,
+        "recall_at_100_chunks": 0.8282828282828283,
+        "recall_at_32k": 0.7373737373737373
+      }
+    },
+    "screened_90": {
+      "base_only": {
+        "hits_at_100_chunks": 63,
+        "hits_at_32k": 50,
+        "ndcg_at_10": 0.3602330911265576,
+        "questions": 90,
+        "recall_at_100_chunks": 0.7,
+        "recall_at_32k": 0.5555555555555556
+      },
+      "tuned_only": {
+        "hits_at_100_chunks": 73,
+        "hits_at_32k": 57,
+        "ndcg_at_10": 0.4267038090859106,
+        "questions": 90,
+        "recall_at_100_chunks": 0.8111111111111111,
+        "recall_at_32k": 0.6333333333333333
+      },
+      "base_base": {
+        "hits_at_100_chunks": 63,
+        "hits_at_32k": 59,
+        "ndcg_at_10": 0.4912292875856908,
+        "questions": 90,
+        "recall_at_100_chunks": 0.7,
+        "recall_at_32k": 0.6555555555555556
+      },
+      "tuned_base": {
+        "hits_at_100_chunks": 73,
+        "hits_at_32k": 63,
+        "ndcg_at_10": 0.5226079805462194,
+        "questions": 90,
+        "recall_at_100_chunks": 0.8111111111111111,
+        "recall_at_32k": 0.7
+      },
+      "tuned_tuned": {
+        "hits_at_100_chunks": 73,
+        "hits_at_32k": 64,
+        "ndcg_at_10": 0.5221924846502412,
+        "questions": 90,
+        "recall_at_100_chunks": 0.8111111111111111,
+        "recall_at_32k": 0.7111111111111111
+      }
+    }
+  },
+  "mleb_smoke12_train_96": {
+    "test_48_macro_ndcg10": [
+      0.5307729522212259,
+      0.5371667461612359
+    ],
+    "follow_up_144_macro_ndcg10": [
+      0.5267885873610609,
+      0.5312878779911928
+    ]
+  },
+  "corpus_size_pilot_base_embedder": {
+    "small_chunks": 514,
+    "large_chunks": 136942,
+    "small_4_graded_base_pair": {
+      "recall_at_32k": 1.0,
+      "ndcg_at_10": 0.8449336653607653,
+      "recall_at_100": 1.0
+    },
+    "large_4_graded_base_pair": {
+      "recall_at_32k": 0.9166666666666666,
+      "ndcg_at_10": 0.7504322814638402,
+      "recall_at_100": 0.9583333333333334
+    },
+    "large_24_source_questions": {
+      "dense": {
+        "recall_at_32k": 0.7083333333333334,
+        "ndcg_at_10": 0.47983341183350303,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 13
+      },
+      "pretrained": {
+        "recall_at_32k": 0.75,
+        "ndcg_at_10": 0.558452278801609,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 16
+      },
+      "random": {
+        "recall_at_32k": 0.75,
+        "ndcg_at_10": 0.5667961619473617,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 16
+      },
+      "mined": {
+        "recall_at_32k": 0.75,
+        "ndcg_at_10": 0.5667961619473617,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 16
+      },
+      "filtered": {
+        "recall_at_32k": 0.75,
+        "ndcg_at_10": 0.5667961619473617,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 16
+      },
+      "reviewed": {
+        "recall_at_32k": 0.75,
+        "ndcg_at_10": 0.5613407555485509,
+        "recall_at_100": 0.7916666666666666,
+        "quote_hits_32k": 16
+      }
+    }
+  }
+}

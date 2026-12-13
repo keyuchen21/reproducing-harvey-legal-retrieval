@@ -1,40 +1,70 @@
-# 我们复现了什么？
+# Study design and evidence map
 
-[Harvey 原文和附录](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research)报告三个问题。微调怎样改变判例召回与排序，改善检索能否带来更多引用，以及训练方法能否在其他法律检索任务上见效。这里的分母、输入和代理评测都有记录，不能据此给出一个可信的“复现百分比”。
+Use the [main tutorial](README.md) to learn the method. This page is for checking what each result actually measures, how it was produced, and which inputs would be needed to repeat the original study.
 
-| 环节 | 原文公开的设计 | 本项目 | 仍有差距 |
+## Three questions, three experiments
+
+[Harvey’s study and appendix](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research) connect retrieval, agent responses and training across legal collections. We used smaller models and local data to test each part separately.
+
+| Question | Reference design | Our evidence | Scope of the conclusion |
 |---|---|---|---|
-| 语料 | 2024 年 3 月之前的 32,468 份 Delaware 意见，166,537 块 | [固定快照](delaware/README.md) 共 21,681 份、136,800 块。正文 1,000 token，重叠 250，附标题与元数据 | 快照、切词细节和案件覆盖不同 |
-| 出题 | 10 道样题引导 Nemotron 3 Ultra 探索判决并生成、检查 1,000 题 | [生成指令](delaware/prompts.json) 用 10 道 Qwen 样题，DeepSeek Flash 选页、出题、另起请求核验。冻结 1,000 个不同案件 | 主训练集采用单案选页，跨案查阅只做过试验。提供生成模板和冻结输入，未附付费重生成流程 |
-| 召回器 | Nemotron 3.5 Embed 8B，全部投影 rank 16，8 个随机负例，交叉熵加文档 KL | [MiniLM](delaware/train.py) 36 个投影，学习率 5e-5，批量 8，1 轮 125 步 | 模型和上下文长度不同，KL 的文档锚点、温度、权重是本地选择 |
-| 精排器 | Nemotron 3.5 Rerank 8B，全参训练，2 个难负例加 6 个随机负例 | [TinyBERT](delaware/rerank.py) 成对 logistic 损失，学习率 2e-6，批量 4，7 轮 1,750 步 | 长文分窗，2,000 个高分跨案负例未经逐一语义确认 |
-| 检索评测 | OpenAI 对照和三组 Nemotron 组合，前 100 块，32K 窗口，前十个不同案件 | [五组本地组合](README.md)，含三组双模型和两组无精排对照 | 未测 OpenAI text-embedding-3-large，无原始 8B 微调权重 |
-| 测试标签 | 99 道律师拟写的公司法题，581 对标签，其中 82 对必需、499 对相关 | 99 道 Qwen 合成题，每题一个来源案。另取 4 题，19 对机器分级正例 | 题数相同，法律问题、正例密度、评审方式不同，合成题也未必都属于公司法 |
-| Agent | 99 题，搜索上限 1 或 4 次，返回 3、6 或 10 案，每配置每题重复 3 次 | [2 题 × 3 个检索器 × 6 种配置 × 1 次](agent/README.md)，按命中案名与 token 复算 | 使用小库、DeepSeek 和早期 8 题模型，未测 OpenAI。36 条记录复用 14 个回答请求，均只搜一次。无法验证不同预算下的引用优势 |
-| 其他法律任务 | 独立在 MLEB 上微调召回器，12 个任务共 1,271 道留出题 | [本地分组划分](mleb/README.md)，1,264 训、1,271 测，从原始 MiniLM 独立训练 158 步 | 未取得作者题号和精确聚合方式，不能直接比绝对分数 |
+| Does tuning improve case retrieval? | 99 lawyer-written questions, 581 graded pairs, four systems | [Five small-model runs](results/delaware.jsonl) over 136,800 chunks with 99 known source cases | We observed more source hits and better early ranks. The absolute scores do not measure the same label coverage as Harvey’s. |
+| Does better retrieval improve citations per token? | Same agent across systems, six search settings, three repetitions per question and setting | [36 scored records](agent/runs.csv) from two questions with one observation per combination | All systems tied on citation recall. The pilot cannot establish a token-efficiency gain. |
+| Does the recipe work on other legal corpora? | Separately trained embedder, 12 MLEB tasks, 1,271 held-out queries | [Task-level results](mleb/reference.json) for a fresh MiniLM adapter trained on 1,264 queries | Task-average NDCG@10 improved on a locally grouped split. The original query IDs and weighting are unknown to us. |
 
-## 可以得到什么结论？
+## What you can reproduce
 
-- **检索。** 原文双模型微调后相对原版的 Recall@32K 从 48.0% 到 54.1%，NDCG@10 从 0.317 到 0.360。本地同类对照分别从 71.7% 到 76.8%、从 0.499 到 0.555。两个实验的总体变化方向相同。单来源与多相关案的分母不同，不能据此判断哪一个系统更好。
-- **独立 MLEB 微调。** 原文报告 0.826 到 0.865。本地按任务等权平均从 0.5323 到 0.5621，11 个任务上升、1 个下降。按题等权的结果为 0.5446 到 0.5903。先前做过的 Delaware 模型迁移、CaseHOLD 训练和 MLEB 小样本练习均不计入此次成绩。
-- **引用。** 同一小样本上，三个检索器的平均引用召回率相同。目前无法复现作者在多种预算下的引用改善结论。能重算的是已匹配案名的得分，原始问答没有一并分发。
+| Evidence level | Inputs | What you can check |
+|---|---|---|
+| Offline scoring | [Delaware rankings](results/delaware.jsonl), [agent matches](agent/runs.csv), [MLEB reference](mleb/reference.json) | Recompute retrieval and citation metrics. Check the MLEB averages from per-task scores. No model inference is involved. |
+| Local training | [Delaware source locators](delaware/inputs/), [prompt record](delaware/prompts.json), [pinned MLEB sources](mleb/sources.json) | Restore accepted questions, rebuild the corpus, fine-tune small models, retrieve and score a new run. Public data and model downloads are required for a fresh installation. |
+| Earlier diagnostics | [Summary measurements](results/diagnostics.json) | Compare the effect of training volume, generation settings, duplicate filtering and pilot controls. Raw API logs, all intermediate weights and intermediate rankings are outside this release. |
+| Original research | [Published results](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research) | Compare protocols and the direction of changes. We lack the exact research artifacts required to recover the authors’ numbers. |
 
-## 为什么要补分级标注？
+## Data lineage
 
-假设一题有 A、B 两个标注案，等级分别为 2 和 1。若预算内只见 B，Recall 就是 1/2。若前两个不同案件的顺序是 B、A，NDCG@10 就是 (1 + 2/log₂3) / (2 + 1/log₂3)，约 0.86。重复出现的 B 仍消耗窗口，但不会再拿一次分。若只知道 A，找到 B 的贡献就消失了。
+### Delaware
 
-[离线评分](replay.py)按题平均，单来源版把来源设为 2，归一化后其数值与唯一标签为 1 时相同。对分级版使用线性增益 2 和 1。最后一块跨过 32,000 token 边界时，预算内可见其前缀即计入来源案，这是本地约定。NDCG 使用全部候选的前十个不同案件。评估不判断最终法律回答是否正确。
+We filtered [a public CourtListener mirror](https://huggingface.co/datasets/docketx/us-caselaw-de/tree/580d64358204360c7e8b2ff5a190188183e66179) to opinions filed before March 2024. The scored collection contains 21,681 opinions, 21,145 case clusters and 136,800 chunks. The source archive, tokenizer and database rows have independent checksums. See the [data preparation guide](delaware/README.md#how-the-corpus-is-reconstructed).
 
-四题分级试验来自早期检索结果汇集的候选，先按片段评分，再按案件计分。候选不全，评分模型也可能偏好自己的表达。四题结果只用来理解指标，不适合选模型。下一轮优先由独立评审者审阅多案候选，并预留一批从未用于调参的律师题。不要照着原报告的 581 这个数字填标签。
+An earlier Qwen experiment yielded 461 accepted training drafts and 99 test questions. Ten questions from the training pool served as style examples. We kept the test questions fixed. DeepSeek Flash generated the actual 1,000 training examples. It selected a page, drafted a question with a numbered evidence sentence, and checked support in a separate request. The initial batch accepted 1,000 of 1,067 reviewed candidates. We later replaced 16 examples after tightening the training exclusions. The first batch’s acceptance rate and the final composition answer different questions.
 
-## 如何检查结果？
+The [templates](delaware/prompts.json) record prompt content and temperatures. The historical client formatted the page choice as a JSON object before extracting its number. The file does not encode every request parameter or store responses. The repository has no live generator and never consumes a DeepSeek key. Qwen supplied historical questions. Running this project requires no Qwen installation.
 
-[delaware.jsonl](results/delaware.jsonl) 每行一题，chunks 存放题内案件代号和片段 token 数，orders 给出各配置的有序片段下标。gold 为来源案件，graded 为四题试验的正分标签。代号只在单题内部使用。程序核对精排前后候选集合相同，再独立重算两项指标。
+There are three kinds of evaluation labels.
 
-安装训练依赖后，用 `python results/intervals.py` 可以重新计算配对区间。[summary.json](results/summary.json) 中每个比较先计算同一问题在两种配置上的分差，再用种子 42 对 99 个题号有放回重抽 20,000 次。ci95 依次存两列指标的下界、上界。未做多重比较校正。tuned_tuned_quotes 单独记录实际阅读窗口内完整包含指定引文的题数，不能从只含片段编号的离线排名还原。复核引文需要原始语料、证据偏移和分词器。
+- **Source case.** Each question points to the case that supplied it. This gives a positive even if other cases may also answer the question. We assign the single source a gain of 2. With only one label the gain cancels in normalized DCG.
+- **Machine grades.** For four questions, a small pool of candidate excerpts received grades 0, 1 or 2. The [released labels](delaware/inputs/graded.json) contain only positive pairs. A 2 denotes direct support under the excerpt rubric. A 1 denotes useful partial support. Neither has been independently adjudicated as an expert label.
+- **Review candidates.** [The pooled locators](delaware/inputs/review_pool.json) identify 2,136 pairs to review. They carry no new judgments. The [review procedure](delaware/README.md#review-multiple-cases-per-question) explains how to keep newly judged cases out of a future training set.
 
-## 教学材料与来源
+### Training isolation
 
-- [Harvey 研究](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research)和 [NVIDIA 公开训练方法](https://github.com/NVIDIA-NeMo/Nemotron/tree/7d366d8be421f07cf68046e2c17364d9b2a82af6/src/nemotron/recipes/embed)提供实验设计参考。
-- [Delaware 数据与模型版本](delaware/README.md)和 [MLEB 模型及任务清单](mleb/sources.json)列出上游版本。各来源有各自的使用条件。需要复训时由使用者从上游下载。
-- 只保存可定位的合成问题、字符位置、公共判决 ID、相似度排名所需的编号与统计。公开 ID 可追溯至原判决。没有打包判决全文、权重、API 响应或密钥。
+The fixed training exclusions cover 151 case IDs, including known test sources, examples, pilot candidates and identified near duplicates. The training questions and source IDs are distinct. Some different case IDs can refer to very similar opinions. Screening reduces this risk but cannot rule out every related decision or paraphrase. The complete test corpus remains searchable.
+
+The embedding training groups use 8,000 random negative slots. The same chunk may appear for different questions. Within a group, each candidate belongs to a different case. In the final reranker training groups, six negatives come from the random group and two come from the tuned retriever. Those two are high-scoring cross-case candidates. Treating them as negatives can introduce label error. A limited model-filtering pilot did not adjudicate the full run.
+
+The [overlap audit](delaware/audit.py) finds no training case among the existing source labels or graded positives. Among the proposed review pairs, 988 include a training positive and 1,433 include a case seen in any training role. The first group is part of the second. A future positive may expose overlap that the existing labels could not detect.
+
+### MLEB
+
+The [split builder](mleb/run.py) groups queries linked by identical tokenized questions or positive documents within a task. It selects entire groups to meet a local per-task quota. Negative candidates exclude reserved inputs and all labeled positives for the current query. A final check compares training inputs and held-out questions and positives across tasks. Input identity uses a 192-token cutoff and cannot detect all semantic duplication.
+
+The released task revisions are those of [MLEB v3](https://github.com/isaacus-dev/mleb/tree/v3.0.0) excluding LEXam. Each query searches the full document set of its own task. Mean NDCG across tasks gives a small dataset the same weight as a large one. The query average weights a task by its held-out size. The release reports both.
+
+## Verify the numbers
+
+In [the retrieval trace](results/delaware.jsonl), each row has an ID such as `q067`. A chunk is represented by its case code and its token count. Each of the five `orders` arrays contains 100 distinct zero-based indices into that row’s chunk list. Case codes only have meaning within their question. The scorer checks that reranking does not change the candidate set.
+
+[The scorer](replay.py) consumes all chunk lengths for recall, including repeated cases. A visible prefix of the last chunk counts toward case recall. NDCG uses the first ten distinct cases, with linear gains divided by `log₂(rank + 1)` and normalized by the ideal ranking of all positive labels. The two metrics are computed independently.
+
+The [paired intervals](results/intervals.py) use the same question indices across configurations for each of 20,000 bootstrap draws. The [summary](results/summary.json) stores two columns, recall and NDCG. In each contrast, `ci95` gives the lower bounds followed by the upper bounds. Wins and losses count positive and negative per-question differences. There is no correction for multiple comparisons or variation across training seeds.
+
+The stored quote counts use source text. An entire whitespace-normalized evidence excerpt must occur inside one visible source chunk, including the budget-limited prefix for a partially visible final chunk. A quote can be a short citation or an incomplete statement. A different passage may answer the question just as well. The offline trace cannot recover this metric because it omits the text.
+
+The [agent scorer](agent/score.py) counts already matched labeled cases. It cannot inspect whether an exact title match was justified in context. Identical requests reused cached responses. There were 14 distinct answer requests across 36 pilot observations.
+
+## Limits of comparison
+
+The original study used larger NVIDIA models, a different snapshot, expert labels and an external OpenAI baseline. Our KL objective and our short-context window aggregation are implementation choices. Archived Delaware inference used MLX half precision with single-precision aggregation. The portable implementation uses PyTorch and stores half-precision index vectors. Near ties can change when rebuilding an index or mining negatives.
+
+The repository contains synthetic questions, traceable public identifiers and selected measurements. It omits opinion bodies, model weights, API credentials and raw service logs. Consult the upstream data and model sources for their terms. For planned extensions, see [Contributing](CONTRIBUTING.md).

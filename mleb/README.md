@@ -1,54 +1,90 @@
-# 12 项法律检索任务的联合微调
+# Fine-tuning one embedder across 12 legal retrieval tasks
 
-这组实验从原版 [MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41) 开始。将 12 个公开任务的 1,264 道训练题混在一起训练一次，再分别到各任务完整文档库检索 1,271 道留出题。这个模型没有用过 Delaware 权重，也没有精排器。
+Can a single embedding model improve across several legal collections? We started from the public [MiniLM-L6-v2 checkpoint](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41), mixed 1,264 training queries from 12 tasks and trained one adapter. We then evaluated each of the 1,271 held-out queries against the full document collection for its own task. This experiment runs independently of Delaware training and uses the embedder alone.
 
-[参考结果](reference.json) 显示 12 项中 11 项提高，1 项下降。任务等权和问题等权的变化不同，因为各任务题量从 23 到 251 不等。
+**No DeepSeek API key is required.** The questions and relevance labels come from the public Massive Legal Embedding Benchmark (MLEB). The download command fetches data and model files from Hugging Face. Training and scoring run locally. There is no question generator or fallback language model in this experiment.
 
-| NDCG@10 | 原版 | 微调后 | 变化 |
+## Results
+
+In the [reference run](reference.json), NDCG@10 increased on 11 of the 12 tasks. NDCG@10 gives more credit to relevant documents near the top of the first ten results. Higher scores are better.
+
+| How we average NDCG@10 | Base | Fine-tuned | Change |
 |---|---:|---:|---:|
-| 先算每项均值，再对 12 项平均 | 0.5323 | 0.5621 | +0.0298 |
-| 对 1,271 道题直接平均 | 0.5446 | 0.5903 | +0.0457 |
+| Equal weight per task (macro) | 0.5323 | 0.5621 | +0.0298 |
+| Equal weight per query (micro) | 0.5446 | 0.5903 | +0.0457 |
 
-[Harvey 研究](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research)披露了留出总数。这里采用自行划分的题号，沿用 [MLEB v3](https://github.com/isaacus-dev/mleb/tree/v3.0.0) 中除 LEXam 外的 12 个任务。本实验用部分公开基准题做了监督训练，分数只用于同一划分下的前后对比。按模型输入去重无法排除语义近似或同源材料。
+| Task | Held-out queries | Documents | Base | Fine-tuned | Change |
+|---|---:|---:|---:|---:|---:|
+| legal-rag-bench | 50 | 4,876 | 0.2461 | 0.2559 | +0.0098 |
+| bar-exam-qa | 59 | 116 | 0.3199 | 0.3532 | +0.0333 |
+| scalr | 60 | 523 | 0.5896 | 0.6292 | +0.0396 |
+| echr-retrieval | 100 | 200 | 0.0676 | 0.0990 | +0.0313 |
+| singaporean-judicial-keywords | 251 | 500 | 0.3868 | 0.5016 | +0.1148 |
+| gdpr-holdings-retrieval | 251 | 500 | 0.7265 | 0.7619 | +0.0354 |
+| uk-legislative-long-titles | 39 | 78 | 0.8079 | 0.8388 | +0.0309 |
+| australian-tax-guidance-retrieval | 56 | 105 | 0.6721 | 0.6750 | +0.0029 |
+| irish-legislative-summaries | 251 | 500 | 0.6916 | 0.7355 | +0.0439 |
+| contractual-clause-retrieval | 23 | 90 | 0.7149 | 0.7277 | +0.0128 |
+| license-tldr-retrieval | 33 | 65 | 0.5215 | 0.5296 | +0.0080 |
+| consumer-contracts-qa | 98 | 82 | 0.6430 | 0.6373 | -0.0057 |
 
-## 怎么跑
+Changes use unrounded scores. The largest gain came on Singaporean judicial keywords. Its 251 questions account for roughly one fifth of the query average, but only one twelfth of the task average. That difference in weighting helps explain why the two averages moved by different amounts.
 
-以下命令在仓库根目录执行。先运行这一条，只需 Python 标准库，即可核对参考文件的任务、样本量和两个平均分。这一步不重跑模型。
+### How this compares with Harvey
+
+[Harvey's study](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research) reported a rise from 0.826 to 0.865 across 12 tasks and 1,271 held-out queries. We matched those counts using the tasks in [MLEB v3](https://github.com/isaacus-dev/mleb/tree/v3.0.0) except LEXam. We chose our own query IDs and report both averages because we could not verify the authors' exact split or weighting.
+
+We trained on a portion of the public benchmark. Compare the base and tuned models **within this split**. These scores do not establish leaderboard performance or transfer to unseen jurisdictions. One training run also leaves uncertainty about the effect of changing seeds.
+
+## Reproduce the experiment
+
+Run the commands from the repository root.
+
+### Check the saved numbers offline
+
+Python 3.12 and its standard library are sufficient for this check. The tests verify task revisions, counts and both averages from the saved per-task scores. They do not run inference.
 
 ```sh
-python -B -m unittest discover -s mleb
+python3 -B -m unittest discover -s mleb
 ```
 
-训练使用 Python 3.12 和根目录 requirements.txt 中的依赖。只有显式执行 download 才用 curl 从 Hugging Face 拉取公开文件，无需提供 DeepSeek 密钥。两项小实验约下载 95 MB，包括模型。每项训练 8 题、测试 4 题，合计 2 步更新，仅用于检查流程。
+### Try two training steps
+
+Use a Python 3.12 virtual environment and make sure `curl` is available. Dependency installation and the first download need network access. The two-task download uses about 95 MB, including the model.
 
 ```sh
+python -m pip install -r requirements.txt
 python mleb/sources.py download --smoke
 python mleb/run.py smoke
 ```
 
-完整输入合计约 151 MB。下载会复用哈希相同的文件。运行前可用 verify 单独检查 36 份数据文件和 10 份模型文件。随后可以只生成划分、小样本跑 12 个任务，或直接启动完整训练。
+This small run uses UK legislative long titles and contractual clause retrieval. Each contributes eight training questions and four held-out questions. It checks that data loading, splitting, optimization and evaluation work together. With just eight test queries, an unchanged score is entirely possible.
+
+### Train on all 12 tasks
+
+The complete inputs occupy about 151 MB. The downloader reuses files whose SHA-256 hashes already match. The optional `verify` step checks 36 data files and 10 model files without network access.
 
 ```sh
 python mleb/sources.py download
 python mleb/sources.py verify
-python mleb/run.py split
-python mleb/run.py smoke12
 python mleb/run.py run
 ```
 
-| 命令 | 训练题 | 留出题 | 参数更新 | 本地结果目录 |
+Choose a mode according to how much of the experiment you want to run. Each mode works independently after you download the required files.
+
+| Mode after `python mleb/run.py` | Training queries | Held-out queries | Updates | Output directory |
 |---|---:|---:|---:|---|
-| smoke | 16 | 8 | 2 | mleb/.local/runs/smoke/ |
-| smoke12 | 96 | 48 | 12 | mleb/.local/runs/smoke12/ |
-| split | 1,264 | 1,271 | 0 | mleb/.local/runs/full/ |
-| run | 1,264 | 1,271 | 158 | mleb/.local/runs/full/ |
+| `smoke` | 16 | 8 | 2 | `mleb/.local/runs/smoke/` |
+| `smoke12` | 96 | 48 | 12 | `mleb/.local/runs/smoke12/` |
+| `split` | 1,264 | 1,271 | 0 | `mleb/.local/runs/full/` |
+| `run` | 1,264 | 1,271 | 158 | `mleb/.local/runs/full/` |
 
-小样本命令可附加 `--split-only` 只检查划分。每次实际训练都从原版模型开始，写入相应目录的 embedder/、history.json 和 results.json。若需保留以前的模型和分数，先移动该目录。脚本优先使用 Apple MPS，否则使用 CPU。浮点计算可能导致相近候选交换名次。
+Append `--split-only` to either smoke command to verify its split without training. Each training run starts from the base model and writes `embedder/`, `history.json` and `results.json`. Move an earlier output directory aside before rerunning if you want to retain it. The script uses Apple MPS when available and otherwise uses CPU. Floating-point differences can swap nearly tied candidates.
 
-## 复核步骤
+## Follow one query through the code
 
-1. [sources.json](sources.json) 记录模型和任务仓库的固定修订、下载文件的 SHA-256、三种划分的参考摘要。[sources.py](sources.py) 先核对文件内容，数据和权重只保存在本地的 mleb/.local/。各任务的来源与使用条件见清单中对应的上游仓库。
-2. 读 [run.py](run.py) 的 grouped_holdout。先按 MiniLM 实际输入截断至 192 token，再把具有相同输入问题或相关文档的样本分到同一个连通组。按任务名和种子 42 分组抽样，整组选入留出集，训练负例排除留出输入。最后跨任务检查训练输入与留出问题及正例的交集。
-3. 每个训练问题随机取 1 个标注正例和 8 个不同输入的随机负例。负例避开该问题的所有标注正例，仍可能包含未标注的相关文档。脚本把正负例 ID 存入 train.json，留出题号存入 holdout.json，版本与数量存入 split.json，训练前校验三份文件的摘要。
-4. 读 train。六层共 36 个投影加入 rank 16 的 LoRA。每批 8 题，学习率 5e-5，训练一轮。交叉熵温度 0.05。额外的 KL 项比较当前文档和原始文档分别对冻结候选向量的相似度分布，温度 0.2、权重 1。这是本项目对文档约束的实现选择。
-5. 读 evaluate。每题检索所属任务的完整文档库。12 个库共 7,635 份文档，标题和正文拼接后截断至 192 token。按余弦相似度排序，相同分数按文档文件中的顺序处理。用二元相关性标注计算 NDCG@10，再分别汇总任务平均和逐题平均。
+1. **Verify the sources.** [sources.json](sources.json) pins the model, task repositories, file hashes and reference digests for each split. [sources.py](sources.py) keeps downloads under `mleb/.local/`. See the listed upstream repositories for data sources and terms.
+2. **Keep shared examples together.** In [run.py](run.py), `inputs` tokenizes questions and documents with a 192-token limit. Even different strings can produce the same truncated input. Within each task, `grouped_holdout` connects queries that share a tokenized question or labeled document. A shuffle seeded by the task name and 42 selects entire groups for the holdout. A final cross-task check rejects any identical training input that appears as a held-out question or positive document. This check can still miss paraphrases and related material.
+3. **Build the nine candidates.** For each training query, `split` chooses one labeled positive and eight random negatives with distinct tokenized inputs. It excludes all labeled positives for that query and reserved holdout inputs. Some unlabeled documents may still be relevant. The script saves candidate IDs in `train.json`, held-out IDs in `holdout.json` and provenance in `split.json`. It checks all three hashes before training.
+4. **Learn a ranking.** In `train`, rank-16 LoRA adapters update 36 projections across six MiniLM layers. One epoch at eight queries per batch and a learning rate of 5e-5 gives 158 updates. Cross-entropy rewards scoring the positive above the other eight candidates, with temperature 0.05. A second term penalizes changes in how each document scores against the nine frozen base vectors. This local KL approximation uses temperature 0.2 and weight 1.
+5. **Search the full collection.** In `evaluate`, each document is its title followed by its body, truncated to 192 tokens. Both models search the same 7,635 documents across 12 separate collections. The code sorts by cosine similarity, resolves exact ties in source-file order and scores the top ten with binary relevance labels. The two averages above summarize the same query scores.
