@@ -1,0 +1,185 @@
+{
+  "smoke": false,
+  "query_count": 1271,
+  "device": "mps",
+  "base": {
+    "tasks": [
+      {
+        "task": "legal-rag-bench",
+        "revision": "f84b7690f9b7c90fa86dd2ed90e2d24a6d1f3c16",
+        "queries": 50,
+        "documents": 4876,
+        "ndcg10": 0.2461083769046252
+      },
+      {
+        "task": "bar-exam-qa",
+        "revision": "dd157bbfa479359488c656981e3999da6f42e4e9",
+        "queries": 59,
+        "documents": 116,
+        "ndcg10": 0.31994474631129727
+      },
+      {
+        "task": "scalr",
+        "revision": "319b6cc4b012d733f126a943a8a66bdf9df5dc40",
+        "queries": 60,
+        "documents": 523,
+        "ndcg10": 0.5896227258682291
+      },
+      {
+        "task": "echr-retrieval",
+        "revision": "f5452494f09a6d51c37b56883a65ef742ac07c99",
+        "queries": 100,
+        "documents": 200,
+        "ndcg10": 0.06760842555148563
+      },
+      {
+        "task": "singaporean-judicial-keywords",
+        "revision": "427e2ae4b22cd9ad990ef8dd4647c16d79c89198",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.38680416727487615
+      },
+      {
+        "task": "gdpr-holdings-retrieval",
+        "revision": "8d41f3d22bb73685b6f42b62ad95940ea3dfbf84",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.7265350093801165
+      },
+      {
+        "task": "uk-legislative-long-titles",
+        "revision": "436d6a79d06cac556799e9e0be54a6fb90bf7182",
+        "queries": 39,
+        "documents": 78,
+        "ndcg10": 0.8079064891515727
+      },
+      {
+        "task": "australian-tax-guidance-retrieval",
+        "revision": "c64c3baac6bfd5f934d2df6e5d42dcb7d87c8ba8",
+        "queries": 56,
+        "documents": 105,
+        "ndcg10": 0.6720815733022574
+      },
+      {
+        "task": "irish-legislative-summaries",
+        "revision": "bbf8b2d84b7de5970b2ba4ea843c791285fdb1df",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.691566877398089
+      },
+      {
+        "task": "contractual-clause-retrieval",
+        "revision": "48ed7bcb1f50896a0f71461a04b2df0ca84329d9",
+        "queries": 23,
+        "documents": 90,
+        "ndcg10": 0.7149495252191483
+      },
+      {
+        "task": "license-tldr-retrieval",
+        "revision": "ec00129f88e9476e582131dc3a5db9220dfefa48",
+        "queries": 33,
+        "documents": 65,
+        "ndcg10": 0.5215248068491608
+      },
+      {
+        "task": "consumer-contracts-qa",
+        "revision": "2095f248902963b4480ac96b774ba64b2104cbee",
+        "queries": 98,
+        "documents": 82,
+        "ndcg10": 0.6429951766912614
+      }
+    ],
+    "macro_ndcg10": 0.53230399165851,
+    "micro_ndcg10": 0.5445825261650729
+  },
+  "tuned": {
+    "tasks": [
+      {
+        "task": "legal-rag-bench",
+        "revision": "f84b7690f9b7c90fa86dd2ed90e2d24a6d1f3c16",
+        "queries": 50,
+        "documents": 4876,
+        "ndcg10": 0.2558952161248925
+      },
+      {
+        "task": "bar-exam-qa",
+        "revision": "dd157bbfa479359488c656981e3999da6f42e4e9",
+        "queries": 59,
+        "documents": 116,
+        "ndcg10": 0.3531948972886972
+      },
+      {
+        "task": "scalr",
+        "revision": "319b6cc4b012d733f126a943a8a66bdf9df5dc40",
+        "queries": 60,
+        "documents": 523,
+        "ndcg10": 0.62918129334028
+      },
+      {
+        "task": "echr-retrieval",
+        "revision": "f5452494f09a6d51c37b56883a65ef742ac07c99",
+        "queries": 100,
+        "documents": 200,
+        "ndcg10": 0.09895435059796083
+      },
+      {
+        "task": "singaporean-judicial-keywords",
+        "revision": "427e2ae4b22cd9ad990ef8dd4647c16d79c89198",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.5015962298548804
+      },
+      {
+        "task": "gdpr-holdings-retrieval",
+        "revision": "8d41f3d22bb73685b6f42b62ad95940ea3dfbf84",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.761944465058767
+      },
+      {
+        "task": "uk-legislative-long-titles",
+        "revision": "436d6a79d06cac556799e9e0be54a6fb90bf7182",
+        "queries": 39,
+        "documents": 78,
+        "ndcg10": 0.8387798557491294
+      },
+      {
+        "task": "australian-tax-guidance-retrieval",
+        "revision": "c64c3baac6bfd5f934d2df6e5d42dcb7d87c8ba8",
+        "queries": 56,
+        "documents": 105,
+        "ndcg10": 0.6749834015284998
+      },
+      {
+        "task": "irish-legislative-summaries",
+        "revision": "bbf8b2d84b7de5970b2ba4ea843c791285fdb1df",
+        "queries": 251,
+        "documents": 500,
+        "ndcg10": 0.7354963379221579
+      },
+      {
+        "task": "contractual-clause-retrieval",
+        "revision": "48ed7bcb1f50896a0f71461a04b2df0ca84329d9",
+        "queries": 23,
+        "documents": 90,
+        "ndcg10": 0.7277380311535709
+      },
+      {
+        "task": "license-tldr-retrieval",
+        "revision": "ec00129f88e9476e582131dc3a5db9220dfefa48",
+        "queries": 33,
+        "documents": 65,
+        "ndcg10": 0.5295639911694267
+      },
+      {
+        "task": "consumer-contracts-qa",
+        "revision": "2095f248902963b4480ac96b774ba64b2104cbee",
+        "queries": 98,
+        "documents": 82,
+        "ndcg10": 0.6373337651503527
+      }
+    ],
+    "macro_ndcg10": 0.5620551529115513,
+    "micro_ndcg10": 0.5902609346325315
+  }
+}

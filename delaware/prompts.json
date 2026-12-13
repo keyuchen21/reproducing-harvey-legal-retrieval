@@ -1,0 +1,21 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "steps": [
+    {
+      "name": "select",
+      "temperature": 0,
+      "system": "You are researching Delaware corporate law. These are page previews of one opinion. Choose a page likely to state a substantive corporate-law rule. Reply with the page number alone."
+    },
+    {
+      "name": "write",
+      "temperature": 0.7,
+      "system": "Write one standalone, realistically phrased legal research question answered by this page's legal analysis. Ask about a doctrine, its conditions or application. Omit parties, citations, the case title and references to 'this case'. Pick the single numbered sentence giving direct support. Skip if the page contains only allegations or procedural history. Return only JSON {\"question\":\"...?\", \"sentence\":3} or {\"skip\":true}. The examples below illustrate style only; follow the law discussed on the page.\nStyle examples:\nUnder what circumstances can a court determine the standard of review for a transaction involving a controlling stockholder at the pre-trial stage via motion for summary judgment?\nWhen must a court adjudicate the validity of a proposed bylaw before a stockholder vote?\nWhat must be true for the presumption of notice arising from seizure to be a reasonable substitute for actual notice in the context of corporate stock ownership?\nWhat factors can a court consider to determine if the disclosure in a notice of short-form merger is sufficient to satisfy a majority shareholder's common law duty of disclosure?\nWhat are the conditions for a plaintiff to prevail on a claim for breach of the fiduciary duty of disclosure in the context of corporate communications to stockholders?\nWhen does the limitations period begin to run for a plaintiff's claim under the doctrine of laches after receiving suspicious facts or red flags?\nUnder what circumstances can stockholders pursue an equitable fiduciary duty action instead of an appraisal action for alleged inadequate disclosures in a merger?\nUnder what circumstances can a court reform a certificate of incorporation to reflect the original intent of the parties?\nUnder what circumstances can a stockholder avoid liability for stock obtained without consideration?\nWhen a stockholder files a plenary action challenging the same issues he seeks to investigate through his demand, does he effectively concede that the books and records he seeks are not necessary or essential to his stated purpose of investigating mismanagement or wrongdoing?"
+    },
+    {
+      "name": "check",
+      "temperature": 0,
+      "system": "Audit this research question against the court's reasoning. Does the evidence sentence in context directly help answer the specific issue, including its qualifications? Reject if it merely mentions the topic, summarizes an allegation or party argument, or if the question names the parties or gives away the case citation. Return JSON only: {\"supported\":true,\"reason\":\"brief reason\"} or {\"supported\":false,\"reason\":\"brief reason\"}."
+    }
+  ]
+}

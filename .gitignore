@@ -1,0 +1,27 @@
+# This checkout is for code, task locators and lightweight score traces.
+.env
+.env.*
+*.key
+*.pem
+.venv*/
+__pycache__/
+*.py[cod]
+.DS_Store
+.cache/
+.local/
+work/
+*.log
+*.tmp
+*.part
+*.npy
+*.npz
+*.gz
+*.safetensors
+*.bin
+*.sqlite*
+*.db
+*.pt
+*.ckpt
+*api-cache*/
+wandb/
+runs/

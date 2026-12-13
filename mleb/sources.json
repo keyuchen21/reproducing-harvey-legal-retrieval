@@ -1,0 +1,158 @@
+{
+  "model": {
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "tasks": [
+    {
+      "name": "legal-rag-bench",
+      "repo": "isaacus/mleb-legal-rag-bench",
+      "revision": "f84b7690f9b7c90fa86dd2ed90e2d24a6d1f3c16",
+      "sha256": {
+        "queries": "54e947c8dd4dfc7ede6b596a9c35f660306fa162c85736ccb8a939e68bf73032",
+        "corpus": "fc0a5f6223a530326a3476fa81ce5257d64d04448decf8a828356dd605f91de3",
+        "default": "017fca8a369b3f33e746017b6550cc5a3b700aa28fcd4ecc904d99f86b1f4508"
+      }
+    },
+    {
+      "name": "bar-exam-qa",
+      "repo": "isaacus/mteb-barexam-qa",
+      "revision": "dd157bbfa479359488c656981e3999da6f42e4e9",
+      "filename": "data/{part}.jsonl",
+      "sha256": {
+        "queries": "01db18e328b05af8861f8393895aef2296f98611b2dfa8c6843a1df641edd3cd",
+        "corpus": "c2fcd7705218593d7bec3ff9e122e1aaaf342616487d2c3446824e2a888639b3",
+        "default": "fe2860365715ae5665247427ff4335d4df7f73e737d1de2b6b2db145bca1602a"
+      }
+    },
+    {
+      "name": "scalr",
+      "repo": "isaacus/mleb-scalr",
+      "revision": "319b6cc4b012d733f126a943a8a66bdf9df5dc40",
+      "sha256": {
+        "queries": "3e0fa071dce30f8a5d67d2b392d79c454bdfbd4b984c5a386d59be979b200311",
+        "corpus": "317927fc2db6a224023e0c0e0bbfb52e544ac5d1bc227803b682e7293f6d18fc",
+        "default": "3bbf99f1798056d01442a528589942d057fc17a99ac27f93012ac746e3f198cb"
+      }
+    },
+    {
+      "name": "echr-retrieval",
+      "repo": "isaacus/echr-retrieval",
+      "revision": "f5452494f09a6d51c37b56883a65ef742ac07c99",
+      "sha256": {
+        "queries": "11809b40e23c74644ea435ab2a19a8a6c901bfc2f14ca8dc4242a9fd92ba8f7c",
+        "corpus": "724e2d804cbaeefae41e3fc61361c23753605bfe7c013c412d24f4ca67f44075",
+        "default": "0d3e723c1dd03c16d41a15624f179001f148b1237a0d001658d1a17f4e41e584"
+      }
+    },
+    {
+      "name": "singaporean-judicial-keywords",
+      "repo": "isaacus/singaporean-judicial-keywords",
+      "revision": "427e2ae4b22cd9ad990ef8dd4647c16d79c89198",
+      "sha256": {
+        "queries": "4264cc6e3dc540704f94d50b10b494772692716f7eef531a84aea252b5d61e44",
+        "corpus": "a9b02204e0ac5cf9db8b860885db13f1567fdba3c760e676632e4d1b771f4aef",
+        "default": "77c3001034343960f0ff437bed1c63ab39783182b44a45a0deb51a8741b9c70d"
+      }
+    },
+    {
+      "name": "gdpr-holdings-retrieval",
+      "repo": "isaacus/gdpr-holdings-retrieval",
+      "revision": "8d41f3d22bb73685b6f42b62ad95940ea3dfbf84",
+      "sha256": {
+        "queries": "49152a77ff685bc8bb91369885b9b16be2084d99c331817f40c467473c5f7feb",
+        "corpus": "cf777816b14f9ce483266c328bf1ea6f48482b032f912806e5ee6fa0bbe01af4",
+        "default": "69b2acc4dd9f77d8eccc45802ddd91ea660566372e3c569bad113499718c6cf6"
+      }
+    },
+    {
+      "name": "uk-legislative-long-titles",
+      "repo": "isaacus/uk-legislative-long-titles",
+      "revision": "436d6a79d06cac556799e9e0be54a6fb90bf7182",
+      "sha256": {
+        "queries": "d06f91fc8b0f0923b50c623cfeffd1ca336eeb256595d66c2d5493bcc5ac8a18",
+        "corpus": "f5466fca25112ed210072fbb8cc1782f702b9a9323052b1f56c372e722059bdb",
+        "default": "74abe5dd789161156c0bae64fce0218548110eae6a6be0b41ddaff8c2bbbb15e"
+      }
+    },
+    {
+      "name": "australian-tax-guidance-retrieval",
+      "repo": "isaacus/australian-tax-guidance-retrieval",
+      "revision": "c64c3baac6bfd5f934d2df6e5d42dcb7d87c8ba8",
+      "sha256": {
+        "queries": "0b050e779184f5f9e3e662bbfffa181bf2469391fd03b73bd6f916602b79bbac",
+        "corpus": "daa91dd71d99190cb777012856ef590392d294e652775a0cc6e600892469936d",
+        "default": "1807b58d799ac4d9c21390b689d7993072de56f34f274a3d95c6480e1f2ed254"
+      }
+    },
+    {
+      "name": "irish-legislative-summaries",
+      "repo": "isaacus/irish-legislative-summaries",
+      "revision": "bbf8b2d84b7de5970b2ba4ea843c791285fdb1df",
+      "sha256": {
+        "queries": "a1b90b9ecb97aab66e6011ee3958638bfda2eb4a49dd2a7a9b1aac25bc0098ee",
+        "corpus": "ec251084b37819578ed409644ae7b41b951eccc6a626ccfb1b312f29c60ea614",
+        "default": "b657e1105f2fa133ddd62e885717010133afb27619fe1625db66c9d4a5a6fa80"
+      }
+    },
+    {
+      "name": "contractual-clause-retrieval",
+      "repo": "isaacus/contractual-clause-retrieval",
+      "revision": "48ed7bcb1f50896a0f71461a04b2df0ca84329d9",
+      "sha256": {
+        "queries": "9a925c829cea0ab469668c606a44f376cf8b338a598719f49d2a80dd1d1879eb",
+        "corpus": "efb6ce2bc37b08546ea2022e467a3b47df1d6fa98a157f84e62d0f16bbbc40b2",
+        "default": "9035eaefa4b2b30a1e97865ca8230dc0016fe627b8da36e4caa097bbd96830d5"
+      }
+    },
+    {
+      "name": "license-tldr-retrieval",
+      "repo": "isaacus/license-tldr-retrieval",
+      "revision": "ec00129f88e9476e582131dc3a5db9220dfefa48",
+      "sha256": {
+        "queries": "56fa06d8ee8fba2f5b11ff191d1f8606deb9f177e3ad86ff2e463547a7ea216f",
+        "corpus": "4077b0449a9e27ccad9a34e70a0e7bf3108a4ebb9a1adf32dc9a523344b1e39a",
+        "default": "e5e03f692cef92ba8053741811c0059c2830ed153adfdcd7fe18668990a9cc17"
+      }
+    },
+    {
+      "name": "consumer-contracts-qa",
+      "repo": "isaacus/mleb-consumer-contracts-qa",
+      "revision": "2095f248902963b4480ac96b774ba64b2104cbee",
+      "sha256": {
+        "queries": "244e41642470a27e996f25a46be70e8bfe1716fef2bfcbf77a7f5b4830815913",
+        "corpus": "07d60da2eaf5e5971b6d9eaa6354295bf5167e01938f610ce5e9a8b99abd31c5",
+        "default": "3a94b60c58f3e518ac5d07e449cce76169552ad1410e0adfaed794dc789596ad"
+      }
+    }
+  ],
+  "split_sha256": {
+    "smoke": {
+      "train.json": "8b01e175b0ce7db9ffbe905e89208b43e96675463ca5e3261cd2c0fc28677730",
+      "holdout.json": "2a967e5df1a568a6c4d904774e505877ed57251c18e30f65b3e4ee9545d0f255",
+      "split.json": "b63dd40a3632fae2ae31b98637b0573aa772734ae8ecc95ec9a67c1714b86943"
+    },
+    "smoke12": {
+      "train.json": "973ddf0c96db319a406500c3721436dafd93b447da37d51b2f96bfa6283fca52",
+      "holdout.json": "502e3a4a6ff2cbf02ee03b17ac429738cc0e57d1917e5036e7a05a5ae7d59886",
+      "split.json": "859481f41b2f9a07f72f3f5b3919ce8db49ada916ba88575ab706a543b08d36c"
+    },
+    "full": {
+      "train.json": "1a2be606d531ca8b4c3230a442ce5354385029f5fea19103b74da0aebd9a29cb",
+      "holdout.json": "be5048003023a834f2bf29ff727f1f2e4483d701c5c37c89b0a353ef791fbbfe",
+      "split.json": "4c4889dfd9b395a33ab21a710935f83253a1ffca8bc23be550b17ed7c98fad0d"
+    }
+  }
+}
